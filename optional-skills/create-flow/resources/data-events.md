@@ -7,16 +7,63 @@ Data events are client-side JavaScript, held together in a form's single
 contents of attached/loaded code. No module imports are available in the
 ordinary data-event script.
 
-| Event | Use |
-| --- | --- |
-| `load-record` | Editor opens for a new or existing record. |
-| `new-record` | New record, after load. |
-| `edit-record` | Existing record opens, after load; not every field change. |
-| `change`, with field data name | A field changes, including calculated values. |
-| `click`, with field data name | A hyperlink field is tapped. |
-| `validate-record` / `validate-repeatable` | Synchronous validation; `INVALID(message)` rejects saving. |
-| `save-record` | Immediately before saving, after validation; no asynchronous work. |
-| `change-geometry` | User location/geometry changes; guard empty geometry. |
+If the user has not identified when the workflow should start, explain the
+relevant options in plain language and ask one focused question to choose
+among them. Use the user's explicit choice when suitable; explain any
+limitation before suggesting an alternative and obtain agreement before
+changing the intended behavior. Do not present every hook as a supported
+FLOW launch point: the table describes data-event hooks, not verified FLOW
+availability on every platform or build.
+
+| Family | Hook | When it occurs |
+| --- | --- | --- |
+| Record lifecycle | `load-record` | The record editor opens for a new or existing record, including view-only mode. |
+| Record lifecycle | `unload-record` | The record editor has closed. |
+| Record lifecycle | `new-record` | A new record opens, after `load-record`. |
+| Record lifecycle | `edit-record` | An existing record opens, after `load-record`; not every field change. |
+| Record lifecycle | `validate-record` | Before saving, for synchronous validation. |
+| Record lifecycle | `save-record` | Immediately before saving, after validation. |
+| Record lifecycle | `cancel-record` | Editing is cancelled, before `unload-record`. |
+| Record changes | `change-geometry` | Record or repeatable geometry changes; guard empty geometry. |
+| Record changes | `change-status` | The record status changes. |
+| Record changes | `change-project` | The record project changes. |
+| Record changes | `change-assignment` | The record assignment changes. |
+| Fields | `change` | A field changes, including calculated values or repeatable child changes. |
+| Fields | `focus` / `blur` | A text or numeric field gains / loses focus. |
+| Fields | `click` | A hyperlink field is tapped. |
+| Repeatables | `load-repeatable` / `unload-repeatable` | A repeatable editor opens / closes; unload does not fire when the record is saved. |
+| Repeatables | `new-repeatable` / `edit-repeatable` | A new / existing repeatable item opens. |
+| Repeatables | `validate-repeatable` / `save-repeatable` | Before a repeatable item is validated / saved. |
+| Repeatables | `cancel-repeatable` / `remove-repeatable` | Repeatable editing is cancelled / an item is removed. |
+| Media | `add-photo` / `remove-photo` / `replace-photo` | A photo is added / removed / replaced; replacement includes saved annotations. |
+| Media | `add-video` / `remove-video` | A video is added / removed. |
+| Media | `add-audio` / `remove-audio` | An audio clip is added / removed. |
+
+Use the verified field or repeatable **data name** when registering scoped
+field, repeatable, and media hooks; `change-geometry` can be record- or
+repeatable-scoped. Confirm the hook's signature and available event data for
+the target. Defaults do not fire `change-status` or `change-project`, and
+`SETSTATUS()`, `SETPROJECT()`, `SETLOCATION()`, and `SETGEOMETRY()` do not
+fire their corresponding change events.
+
+For a user-initiated action, consider `click` on a verified hyperlink field;
+for automatic behavior, select the event matching the intended lifecycle.
+`validate-record`, `validate-repeatable`, `save-record`, and `save-repeatable`
+require synchronous work: `INVALID()` can reject the record or repeatable save
+in validation; an asynchronous FLOW cannot block saving or be relied on to
+finish before it. Media-add events can use `INVALID()` to reject an attachment,
+which is distinct from blocking record save. `cancel-record`,
+`unload-record`, and `unload-repeatable` occur during or after editor teardown:
+do not promise a prompt, editor access, or FLOW completion there without
+target-specific evidence. Frequent changes can launch overlapping runs;
+verify lifecycle behavior and avoid unintended repeated launches.
+
+Check the current App MCP data-events reference when available, otherwise
+consult the [public Data Events reference](https://docs.fulcrumapp.com/docs/data-events-reference).
+Verify the chosen hook, field scope, and synchronous `FLOW()` bridge on the
+target platform/build before presenting it as runnable; the hook catalog
+alone does not establish FLOW support. Report unavailable evidence rather than
+guessing.
 
 For behavior needed on both new and reopened records, register one shared
 handler with `new-record` and `edit-record`. Do not also launch the same work
@@ -40,6 +87,27 @@ validation or saving, and `FLOW()` cannot be launched from inside their async
 callbacks because `dataEventDepth` has already returned to zero. Do not confuse
 these APIs with the separate FLOW JS evaluator. Check signatures, licensing/access,
 and organization configuration before designing around reference records or files.
+
+## Staging and save safety
+
+Prefer verified editor updates over hidden buffers that defer all collected
+answers until save. Root editor tools are not repeatable-editing tools. If a
+required repeatable operation has no verified write path, explain the gap and
+obtain agreement on a supported alternative rather than inventing one.
+
+When staging is explicitly agreed, validate the pending payload's shape and
+version. Preserve malformed or unknown data and report the problem; never
+silently replace it with an empty buffer. Bound pending rows and log bytes,
+and define ownership, recovery, save, and cancel behavior. Make replay
+idempotent using verified support so retries or repeated saves cannot append
+duplicate rows. Do not clear pending data before its application is verified.
+
+`save-record` runs after validation. Do not add a save-time buffer flush that
+bypasses required field or repeatable validation. Verify handler ordering,
+helpers, calculations, and derived indicators against the complete current
+script; do not rely on comments claiming a handler runs last. Editor updates
+do not demonstrate ordinary change events or calculation refresh. Do not
+promise those effects without target evidence.
 
 ## Lookup before launch
 
@@ -65,7 +133,8 @@ as proof that all transition conditions are met.
 Compute the effective phase synchronously before launching `FLOW()` from
 `edit-record` and pass that computed phase to the graph. Preserve explicit
 rework and later stages unless the agreed transition says otherwise. Do not
-re-stamp an existing signer. If opening the record is approved to repair its
+re-stamp an existing signer. When Spans POC or Circuits must remove signature
+ink, use FLOW `clear_field` with that field's key on an Android build that includes the merged editor tool. That tool is not an unreleased experiment. `SETVALUE` cannot clear signature ink. If opening the record is approved to repair its
 status, call `SETSTATUS()` only for a valid, different status on an allowed
 transition. Treat this as an editor change, not a saved record or a read-only
 test. Keep pure role selection separate from that optional write.
@@ -172,7 +241,9 @@ update, because that write does not change stored data.
    including opening an existing record if its handler can modify it. After the
    saved script is verified, update the workflow diagram from that script in the
    same change, including any already opened canvas. A small or script-only
-   update does not exempt the diagram.
+   update does not exempt the diagram. The reply that reports the successful
+   verification must include that Mermaid flowchart. Do not send a
+   confirmation-only reply or wait for the user to ask.
 
 Shared Reference File replacement affects existing consumers immediately.
 Inspect full file contents and transitive dependencies; approve the replacement

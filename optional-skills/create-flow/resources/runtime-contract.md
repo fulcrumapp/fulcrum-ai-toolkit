@@ -182,9 +182,24 @@ not proof that a generated graph passes it:
 - Agentic nodes use `instruction` and an available model; do not use `assign`.
   Without an output schema, success writes `state.reply`; preserve it before a
   later agentic node replaces it. Use output-schema keys only when verified.
-  Keep `interactive: false` unless prompts are required. Bound `max_calls`
-  explicitly for the task; an artifact catalog does not download the model.
-  Some unexpected exceptions may abort without following normal `on_error`.
+  Keep `interactive: false` unless prompts are required. Set `max_calls` on
+  every node, not only agentic nodes. The verified engine allows 1–50; the
+  default is 10. The counter is per node for the whole run. Each entry counts
+  once. An agentic visit's first model call is that entry; each later model
+  round and each tool call also consumes the same counter. Exceeding it fails
+  the run with `max_calls_exceeded` and does not follow `on_error`. Estimate
+  the calls before authoring, as required in `SKILL.md`. A node on a cycle
+  needs a larger `max_calls` than a node entered once; do not copy the cycle
+  budget onto nodes outside the cycle. Offer to raise a node toward 50 if
+  the user hits that error. An artifact catalog does not
+  download the model. Some unexpected exceptions may abort without following
+  normal `on_error`. The current Android host exposes editor and other tools
+  to eligible agentic nodes; no node-level empty-tool allowlist has been verified.
+  Neither `interactive: false`, `max_calls: 1`, nor a read-only instruction proves
+  that tools cannot be called. `max_calls: 1` fails the
+  run when a tool call or a second entry occurs; it is not a tool lockout.
+  Do not rely on it to prevent side effects; obtain a verified restriction
+  or an explicitly approved safe environment.
 
 Pass an object, not a JSON string, to `FLOW()`. Parentheses around a string
 literal do not change its type or select among alternatives. If an editor
@@ -213,6 +228,65 @@ Never copy names or arguments from older candidates into this baseline.
 | `photo_analyze_tool` | Function-only `{photo_id}` from the same run/account; returns `findings` and `confidence`. It does not take another photo. |
 | `flow_record_add_attachment_tool` | `{photo_id, field_key}` queues the run-owned capture in the open editable root record. Returns `attachment_id`, `record_id`, `queued: true`; not processed/saved proof. |
 | `record_add_attachment_tool` | Saved-record route with `{app_id, record_id, photo_id}`; persists into the first photo field, rejects the currently open record. |
+
+### Merged Android FLOW tools
+
+`clear_field`, `wait_for_continue`, and `exit_editor` are merged on the Android
+default branch `development`. Source-verified November 25, 2026 at
+`52613f3042030e1de401eff95d5283cf8a8a2968`, the merge of pull request 4599.
+This is not device-verified evidence and does not prove an older installed
+build has them. Do not describe these tools as unreleased or experimental.
+FLOW still requires the `flow-data-event` flag, which defaults off. Other
+platforms need their own verification.
+Inspected files: `FlowClearFieldTool.kt`, `FlowExitEditorTool.kt`,
+`flow/FlowWaitForContinueTool.kt`, `flow/FlowVoiceAssistant.kt`,
+`flow/FlowDataEventHooks.kt`, and `flow/FlowDataEventRunHost.kt`.
+
+- `clear_field` takes `{field_key: "..."}` and returns `field_key`. It clears
+  one currently editable field, including a signature, in the open editor
+  without saving. It checks editor/field availability and rejects attachment
+  clears within a repeatable editor. Clearing a repeatable can also stage
+  descendant attachment removal and tracking cleanup. It is registered in the
+  record-editor FLOW tool list. `exposeToAgent` is false, so call it from a
+  function node. Its metadata marks `EXPLICIT_APPROVAL`; this inspection did
+  not find a second approval prompt on a function node. Verify permissions,
+  field type, shared attachments, calculations, and save/cancel behavior on
+  the target. An accepted clear is not proof of persistence.
+- `exit_editor` takes `{}`. On an editable root editor it selects discard,
+  without first showing the unsaved-changes dialog, and then stops the FLOW.
+  A requested exit is not proof that the editor closed or that discard
+  finished. Do not put required later steps after it. `exposeToAgent` is false.
+- `wait_for_continue` accepts an optional `continue_phrase` string. Omit
+  `input` or pass `{}` to use `continue`. The phrase must contain a letter or
+  digit. It is registered on the record-editor voice run, not on the fallback
+  registry that omits voice resources. The alert is the host string
+  `FLOW: Waiting for response` with a Continue button. It matches the phrase
+  case-insensitively after trimming whitespace and trailing `.`, `,`, `!`, or
+  `?`. Other utterances and silence do not resume the FLOW; listening restarts.
+  On recognition or permission failure the button remains available. On success
+  it returns `{continued: true}`; cancellation stops the wait and does not
+  produce a success result or run the next node. The alert does not explicitly
+  mention speaking and the tool does not issue a spoken prompt, so tell the
+  user beforehand that they can say the phrase or tap Continue. Its one-hour
+  timeout metadata is not a verified runtime timeout guarantee. Device
+  recognition and permission-denial behavior remain unverified; confirm them
+  and the lifecycle on the target.
+- `voice_assistant` accepts an optional `recognition_hints` array of nonblank
+  strings on each call, for example
+  `{"message":"Soil color?","recognition_hints":["yellowish red","yankee romeo","ten yellowish red four over two"]}`.
+  Do not use a hint or an instruction example as the value written when
+  recognition fails.
+  Omission means no hints; they do not carry over to another call. For listening,
+  the Android implementation passes nonempty hints to the speech recognizer on
+  Android 13 and later; older versions do not receive them. A recognizer may
+  ignore hints, and typed fallback does not use them. They bias recognition,
+  not validation or guaranteed transcription. Confirm the result and handle
+  ambiguity as usual.
+
+Those three tools are function-node tools: `exposeToAgent` is false.
+`voice_assistant` also remains function-only. Registration on `development` is
+not proof that a deployed device has this merge. Confirm field mutation and
+editor exit with explicit workflow approval and target-specific evidence.
 
 Agent-visible mutation aliases include `flow_record_create_tool`,
 `flow_record_update_tool`, and `flow_saved_record_add_attachment_tool`.
@@ -317,8 +391,23 @@ synced, nor does the signature value itself establish the signer's identity.
 clearing a `SignatureField` from a script. `SETVALUE` reports that setting the
 signature value is not supported and aborts the handler. `editor_update` and
 `record_update_tool` with `null` also leave the ink in place. Do not retry
-those writes. Leave the signature and clear only companion name and date
-fields, or ask the person to clear it on the native signature pad.
+those writes.
+
+For Spans POC and Circuits, remove signature ink with the FLOW `clear_field`
+tool on an Android build that includes the merged editor host:
+`{field_key: "<signature field key>"}`.
+That is the path for removing the ink those script writes cannot clear. It
+clears one editable signature in the open editor and does not save. It does
+not clear companion name or date fields; clear those separately. Do not call
+it on a view-only or disabled signature. An accepted clear is not a saved
+record.
+
+`clear_field` is merged on Android `development` and is distinct from the
+script writes that cannot clear ink. Do not assume an older installed build
+has it, and do not apply the November 19 script results to it. If the target
+build does not include it, leave the signature and clear only companion
+name and date fields, or ask the person to clear it on the native signature
+pad.
 Verify event delivery, identity, clock, and clear/replacement behavior on the
 target before relying on automatic signer stamps or downstream resets.
 

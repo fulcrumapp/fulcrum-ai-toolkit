@@ -2,7 +2,7 @@
 
 > **This is experimental, do not use unless you are completely sure what you doing**
 
-Version **3.0.0**. A standalone assistant skill for authoring Fulcrum FLOWs and
+Version **3.5.0**. A standalone assistant skill for authoring Fulcrum FLOWs and
 data events. No package installation, API token, or extra skill is required
 to read it. Live discovery and execution require separately authorized tools
 and a compatible Fulcrum runtime.
