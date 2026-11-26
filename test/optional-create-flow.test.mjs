@@ -103,13 +103,32 @@ test('FLOW authoring rejects hidden complexity and lossy answer interpretation',
     /"sand or clay" must not silently select the first choice/,
     /Force the closest\s+legal value only when the user explicitly asks/,
     /still keep the\s+raw transcript/,
-    /Do not put an example code in an agent instruction/,
-    /yellowish red to YR and Bravo Delta to BD/,
-    /say the heard letters and ask again/,
+    /Do not put an example code, a sample pair, or a format phrase/,
+    /value slash chroma/,
+    /Prefer a deterministic parse of the heard remainder/,
+    /Do not take the first letter of every word/,
+    /do not split a phrase on "or"/,
+    /why are" is a mishearing/,
+    /Do not add\s+mishearings or a phonetic alphabet/,
+    /Cap the spoken list at three/,
+    /say the heard\s+letters and ask again/,
     /Bound interview\/retry loops, pending\s+payloads, and logs/
   ]) {
     assert.match(skill, requirement);
   }
+  assert.doesNotMatch(skill, /Bravo Delta to BD/);
+});
+
+test('FLOW voice hints and script publish keep legal phrases and the complete script', () => {
+  const contract = fs.readFileSync(path.join(skillDir, 'resources/runtime-contract.md'), 'utf8');
+  const guide = fs.readFileSync(path.join(skillDir, 'resources/data-events.md'), 'utf8');
+  assert.match(contract, /recognition_hints":\["yellowish red","10YR","four over two"\]/);
+  assert.doesNotMatch(contract, /yankee romeo/);
+  assert.match(contract, /Do not add mishearings or a phonetic alphabet/);
+  assert.match(guide, /A truncated payload once replaced a multi-node flow with a single\s+node/);
+  assert.match(guide, /Replacing that local script required TEXT storage/);
+  assert.match(guide, /a BLOB\s+made sync throw/);
+  assert.match(guide, /not a general sync-hash contract/);
 });
 
 test('FLOW mutation guidance preserves values and reports uncertain writes honestly', () => {
@@ -142,6 +161,19 @@ test('FLOW staging guidance preserves recovery data and validation on save', () 
   ]) {
     assert.match(guide, requirement);
   }
+});
+
+test('FLOW guidance rejects an on_error-only incoming edge as unreachable', () => {
+  const skill = fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
+  const contract = fs.readFileSync(path.join(skillDir, 'resources/runtime-contract.md'), 'utf8');
+  for (const text of [skill, contract]) {
+    assert.match(text, /Do not\s+count `on_error` in that walk/);
+    assert.match(text, /entered only through `on_error`[\s\S]{0,40}unreachable/);
+    assert.match(text, /Add a normal edge from an already reachable node/);
+    assert.match(text, /do not\s+pretend that case runs/);
+  }
+  assert.match(skill, /Every declared node must be visited/);
+  assert.match(contract, /`end` and\s+`abort` are reserved targets, not nodes/);
 });
 
 test('FLOW guidance distinguishes graph size from cumulative execution and timeout limits', () => {

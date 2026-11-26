@@ -158,8 +158,15 @@ Prefer a direct function node for one tool call.
 These are authoring constraints to verify against the target shared parser,
 not proof that a generated graph passes it:
 
-- `schema_version: 1`; 1-50 nodes; the first is entry. Every node is reachable.
-  IDs match `^[a-z][a-z0-9-]{0,63}$`. `end` and `abort` are reserved targets.
+- `schema_version: 1`; 1-50 nodes; the first is entry. Every node is reachable
+  from that entry through `next`, decision case `next`, or decision `default`.
+  Do not count `on_error` in that walk. A node entered only through `on_error`
+  is unreachable: an authorized device rejected that shape as an invalid
+  workflow configuration. Add a normal edge from an already reachable node,
+  and keep `on_error` when that remains the runtime failure path. A decision
+  case that does not match at runtime can still satisfy the walk; say so, and
+  do not pretend that case runs. IDs match `^[a-z][a-z0-9-]{0,63}$`. `end` and
+  `abort` are reserved targets, not nodes.
 - `abort` is a reserved target, not a node that must be declared. It can be
   omitted from a presentation diagram, but required decision defaults and
   failure semantics must remain in the graph and be explained alongside it.
@@ -273,7 +280,9 @@ Inspected files: `FlowClearFieldTool.kt`, `FlowExitEditorTool.kt`,
   and the lifecycle on the target.
 - `voice_assistant` accepts an optional `recognition_hints` array of nonblank
   strings on each call, for example
-  `{"message":"Soil color?","recognition_hints":["yellowish red","yankee romeo","ten yellowish red four over two"]}`.
+  `{"message":"Soil color?","recognition_hints":["yellowish red","10YR","four over two"]}`.
+  Hints are the legal words, codes, numbers, and separators for that question.
+  Do not add mishearings or a phonetic alphabet; handle those in the keep step.
   Do not use a hint or an instruction example as the value written when
   recognition fails.
   Omission means no hints; they do not carry over to another call. For listening,

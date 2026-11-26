@@ -3,7 +3,7 @@ name: create-flow
 description: Explicitly invoked experimental skill for creating or debugging Fulcrum FLOW graphs and their JavaScript data-event handlers. Verify the target runtime, preserve existing scripts, and obtain approval before live changes.
 disable-model-invocation: true
 metadata:
-  version: "3.5.0"
+  version: "3.6.0"
 ---
 
 > **This is experimental, do not use unless you are completely sure what you doing**
@@ -108,6 +108,15 @@ cannot fit, explain the constraint and obtain agreement on a supported design;
 do not omit required behavior or split into separate FLOWs while assuming they
 share state or run sequentially. Follow the graph rules in the runtime reference.
 
+Before publishing, walk from the first node using only `next`, decision case
+`next`, and decision `default`. Every declared node must be visited. Do not
+count `on_error` in that walk. A node entered only through `on_error` is
+unreachable: an authorized device rejected that shape as an invalid workflow
+configuration. Add a normal edge from an already reachable node, and keep
+`on_error` when that remains the runtime failure path. A decision case that
+does not match at runtime can still satisfy the walk; say so, and do not
+pretend that case runs. `end` and `abort` are targets, not nodes.
+
 A low node count is not a quality target on its own. Do not hide a second
 workflow engine inside large JS nodes just to reduce the count. Keep routing
 and side effects visible in the graph; use small, testable transformations and
@@ -183,12 +192,30 @@ decimals, and units; reject out-of-range values and unsupported conversions.
 Reject or clarify conflicting choice matches, negated answers, multiple
 numbers, and unexplained trailing text rather than guessing. Force the closest
 legal value only when the user explicitly asks for that, and still keep the
-raw transcript. Do not put an example code in an agent instruction. A small
-model copies that example when speech is unclear. For spoken letter pairs, take
-the first letter of each recognized color word or phonetic word, such as
-yellowish red to YR and Bravo Delta to BD. If those letters are not a legal
-value, say the heard letters and ask again. Do not snap them to a nearby legal
-code or to the example. Do not strip
+raw transcript. Do not put an example code, a sample pair, or a format phrase such as
+"value slash chroma" in an agent instruction. A small model copies that
+example when speech is unclear, and may return the format words instead of a
+value. For a structured spoken code, parse in stages: extract each already
+known token from the heard words, then ask only for the remaining token.
+Prefer a deterministic parse of the heard remainder over the agent's sentence
+when the heard words already resolve to one to three allowed codes. Match a
+multi-word token before splitting. Do not take the first letter of every word,
+and do not split a phrase on "or": "yellowish red" is one hue token, and
+"why are" is a mishearing of that token, not the colors red and yellow. A
+leading word can hide the next number, so scan the whole utterance for an
+allowed number, not only the first word. Recognition hints must be the legal
+words, codes, numbers, and separators for that question. Do not add
+mishearings or a phonetic alphabet to the hints; handle mishearings in the
+keep step. Ask the letter or value agent for only the legal token or the
+closest allowed tokens, with no description. If one combination remains, use
+it. If the user asked to choose by voice and two or three remain, speak them
+as option one, option two, and option three, and accept one/first, two/second,
+three/third, or stop. Cap the spoken list at three. If the heard letters are
+not a legal value and the user did not ask for a closest match, say the heard
+letters and ask again. Do not snap them to a nearby legal code or to an
+example. These parse rules were verified on one Android debug install on
+2026-11-26; confirm them on another target before treating them as general
+recognizer behavior. Do not strip
 characters until invalid input becomes valid: for example, `-5` must not become
 `5`, and "sand or clay" must not silently select the first choice. Use verified
 schema choices or an authoritative domain reference, not invented lookup data.
@@ -239,8 +266,10 @@ Before delivery, check:
 
 - Total node count (at most 50, or a lower target limit), graph IDs,
   reachability, transitions, templates, input/result shapes, and
-  model outputs against the target runtime. Validate the serialized graph,
-  not just the JavaScript source or editor type declarations.
+  model outputs against the target runtime. Walk reachability from the first
+  node without counting `on_error`; a node entered only through `on_error` is
+  unreachable. Validate the serialized graph, not just the JavaScript source
+  or editor type declarations.
 - Empty input, no match, multiple matches, permission denial, offline access,
   malformed results, account changes, cancellation, editor exit, and repeated
   triggers, where applicable. Navigation may cancel the originating run.

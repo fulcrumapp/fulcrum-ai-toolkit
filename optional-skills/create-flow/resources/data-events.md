@@ -188,8 +188,18 @@ This exception is only for a script-field update:
 - Send the script only. Do not send elements, status fields, choice lists, or
   removed keys.
 - Re-read the form immediately before writing and merge into that fresh script.
-- After writing, re-read and compare the complete saved script. A truncated
-  save is a failed update, not success.
+- After writing, re-read and compare the complete saved script, including
+  node count and a known marker. A truncated save is a failed update, not
+  success. A truncated payload once replaced a multi-node flow with a single
+  node.
+- On one Android debug install observed 2026-11-26, a script-only cloud update
+  did not change the forms sync hash, so opening the app kept the previous
+  device script. Replacing that local script required TEXT storage; a BLOB
+  made sync throw. Launch or sync then overwrote the local script with the
+  cloud script, so a local-only patch is not durable. Treat this as one-device
+  evidence, not a general sync-hash contract. Do not patch a device database
+  unless that install is separately authorized, and still publish the complete
+  cloud script.
 - Do not open or mutate records to test the update.
 
 Schema edits, Reference File replacement, choice or classification changes,
