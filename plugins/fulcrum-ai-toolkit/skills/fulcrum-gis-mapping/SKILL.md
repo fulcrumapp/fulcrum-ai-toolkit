@@ -1,7 +1,7 @@
 ---
 name: fulcrum-gis-mapping
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
 description: Select Fulcrum GIS and mapping capabilities. Use for layers, basemaps, ArcGIS, online/offline maps, geometry capture, spatial import/export, and current web/mobile support checks.
 ---
 
@@ -91,9 +91,10 @@ When the live schema advertises `fulcrum_mapnik_style_*`, use
 native JSON array of `{value, color}` objects, not a stringified array.
 
 Validate with `fulcrum_mapnik_style_validate` before saving. It requires
-`FULCRUM_TILES_ENDPOINT` or an allowed `tiles_endpoint` (the in-cluster `tiles`
-alias or a `https://tiles-*.thefulcrum.team` origin) and forwards the caller's
-Fulcrum credential. Validation is **not read-only**: it POSTs to tiles, may
+`FULCRUM_TILES_ENDPOINT` or a `tiles_endpoint` permitted by the live App MCP
+schema/deployment (commonly an in-cluster alias such as `tiles` or a
+deployment-specific HTTPS tiles hostname), and forwards the caller's Fulcrum
+credential. Validation is **not read-only**: it POSTs to tiles, may
 materialize inline assets, and may write cache files. Require both `result.ok`
 and `result.mapnikLoad.ok`; app-mcp redacts tiles diagnostics, server paths,
 and normalized XML, so do not promise raw parser diagnostics. If validation
