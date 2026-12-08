@@ -1,7 +1,7 @@
 ---
 name: fulcrum-app-builder
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 description: Retrieve a live inventory of existing Fulcrum apps, or guide app creation and updates. Use when a user asks to list, show, browse, or find apps in their organization, wants to build an app, add or change fields, or asks whether a Fulcrum app can support a workflow. For an inventory, use live read-only metadata and report exact names, IDs, scope, and completeness; never invent app names. For building, explain capabilities and limits, ask focused discovery questions, and propose a plain-English schema for approval. Use Fulcrum App MCP by default when available; otherwise provide an approved implementation handoff, not a live inventory.
 ---
 
@@ -58,6 +58,7 @@ When App MCP is available, inspect its live tool schemas and use it by default f
 | Choice lists and classification sets | Full configuration lifecycle |
 | Projects, global webhooks, and Reference Files | Full configuration lifecycle, with Reference File upload in place of create |
 | Layer metadata | Read-only listing and lookup |
+| Mapnik form markers | Guide, scaffold, and tiles-backed validation for `form.style_mapnik`; persist through form create/update |
 | Membership and role metadata | Read-only listing |
 | Report Templates and report generation | Template lifecycle plus report generation for a supplied record ID |
 | Expression and App Extension knowledge or generation | Expression references plus extension pattern explanation and artifact generation |
