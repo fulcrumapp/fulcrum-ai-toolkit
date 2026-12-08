@@ -1,7 +1,7 @@
 ---
 name: fulcrum-gis-mapping
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 description: Select Fulcrum GIS and mapping capabilities. Use for layers, basemaps, ArcGIS, online/offline maps, geometry capture, spatial import/export, and current web/mobile support checks.
 ---
 
@@ -96,7 +96,9 @@ alias or a `https://tiles-*.thefulcrum.team` origin) and forwards the caller's
 Fulcrum credential. Validation is **not read-only**: it POSTs to tiles, may
 materialize inline assets, and may write cache files. Require both `result.ok`
 and `result.mapnikLoad.ok`; app-mcp redacts tiles diagnostics, server paths,
-and normalized XML, so do not promise raw parser diagnostics.
+and normalized XML, so do not promise raw parser diagnostics. If validation
+is rate-limited, stop automatic retries and honor the returned retry-after
+guidance.
 
 After a successful validation and normal write approval, persist the XML with
 `fulcrum_forms_create` or `fulcrum_forms_update` using `style_mapnik`. On update,
