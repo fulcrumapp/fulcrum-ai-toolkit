@@ -1,7 +1,7 @@
 ---
 name: fulcrum-report-building
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 description: Use when building, modifying, generating, or debugging Fulcrum reports and Report Templates. Covers the documented Report Builder runtime, App MCP template CRUD and report generation, EJS patterns, context objects, QUERY() for multi-record reports, and common mistakes.
 ---
 
@@ -62,6 +62,13 @@ one execution context for the other.
 
 `fulcrum_forms_create` creates a default Report Template unless `skip_default_report` is explicitly `true`. If form creation returns a form plus `report_template_error`, the form succeeded and only template creation failed. Do not create the form again; recover the missing template through the publication gate below, reusing prior approval only when it covers the same content and operation.
 
+For protected report templates, do not edit content in place: duplicate the
+template first, then review and obtain approval for publishing the editable
+copy. Activation changes are status-only and remain subject to authorization.
+An empty API 403 may also produce duplicate-first guidance for an unrelated
+permission or feature restriction; verify access before assuming duplication
+will resolve it. Do not retry unchanged writes automatically.
+
 > Connector authority: Live installed App MCP schemas define registered report
 > tools and result shapes. Runtime names come from the
 > [Fulcrum Report Builder functions reference](https://docs.fulcrumapp.com/docs/functions).
@@ -100,7 +107,7 @@ report-generation request; do not infer that permission from template approval.
 Pre-built generic output with toggle controls (header, footer, cover page, field visibility, map). No coding required. Limited customization — customers often discover it can't produce the pixel-perfect output they need.
 
 ### Advanced report (PDF or HTML)
-Unlocks the full EJS code behind the standard report. You can modify the standard template or build from scratch. **This is where report building happens.**
+Unlocks the full EJS code behind the standard report. You can modify an editable template, duplicate a protected template, or build from scratch. **This is where report building happens.**
 
 To switch to HTML output, set the Report Template output to HTML through the supported template settings.
 
