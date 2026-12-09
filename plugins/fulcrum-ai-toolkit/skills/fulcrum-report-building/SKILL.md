@@ -1,7 +1,7 @@
 ---
 name: fulcrum-report-building
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
 description: Use when building, modifying, generating, or debugging Fulcrum reports and Report Templates. Covers the documented Report Builder runtime, App MCP template CRUD and report generation, EJS patterns, context objects, QUERY() for multi-record reports, and common mistakes.
 ---
 
@@ -65,9 +65,10 @@ one execution context for the other.
 For protected report templates, do not edit content in place: duplicate the
 template first, then review and obtain approval for publishing the editable
 copy. Activation changes are status-only and remain subject to authorization.
-An empty API 403 can also indicate an unrelated permission or feature
-restriction. Verify access before assuming duplication will resolve it.
-Do not retry unchanged writes automatically.
+A 403 with an empty response body can also indicate an unrelated permission
+or feature restriction. Verify access before assuming duplication will resolve
+it. Do not automatically retry a failed template content or status update
+with the same payload: the restriction may still apply.
 
 > Connector authority: Live installed App MCP schemas define registered report
 > tools and result shapes. Runtime names come from the
