@@ -1,7 +1,7 @@
 ---
 name: fulcrum-report-building
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 description: Use when building, modifying, generating, or debugging Fulcrum reports and Report Templates. Covers the documented Report Builder runtime, App MCP template CRUD and report generation, EJS patterns, context objects, QUERY() for multi-record reports, and common mistakes.
 ---
 
@@ -65,9 +65,9 @@ one execution context for the other.
 For protected report templates, do not edit content in place: duplicate the
 template first, then review and obtain approval for publishing the editable
 copy. Activation changes are status-only and remain subject to authorization.
-An empty API 403 may also produce duplicate-first guidance for an unrelated
-permission or feature restriction; verify access before assuming duplication
-will resolve it. Do not retry unchanged writes automatically.
+An empty API 403 can also indicate an unrelated permission or feature
+restriction. Verify access before assuming duplication will resolve it.
+Do not retry unchanged writes automatically.
 
 > Connector authority: Live installed App MCP schemas define registered report
 > tools and result shapes. Runtime names come from the
@@ -107,7 +107,7 @@ report-generation request; do not infer that permission from template approval.
 Pre-built generic output with toggle controls (header, footer, cover page, field visibility, map). No coding required. Limited customization — customers often discover it can't produce the pixel-perfect output they need.
 
 ### Advanced report (PDF or HTML)
-Unlocks the full EJS code behind the standard report. You can modify an editable template, duplicate a protected template, or build from scratch. **This is where report building happens.**
+Unlocks the full EJS code behind the standard report. You can modify an editable template or build from scratch. For a protected template, duplicate it first, then modify the copy. **This is where report building happens.**
 
 To switch to HTML output, set the Report Template output to HTML through the supported template settings.
 
