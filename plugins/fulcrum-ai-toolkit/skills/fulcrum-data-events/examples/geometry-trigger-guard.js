@@ -27,7 +27,8 @@ function inspectPointCoordinates(latitude, longitude) {
 }
 
 ON('new-record', inspectRecordPoint);
-// Keep edit-record only when reopening should process the existing location.
+// This diagnostic example also inspects the existing location when reopening.
+// Remove this registration if the workflow should not process reopened records.
 ON('edit-record', inspectRecordPoint);
 ON('change-geometry', inspectRecordPoint);
 
