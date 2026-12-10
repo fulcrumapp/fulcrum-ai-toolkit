@@ -46,6 +46,22 @@ callers, and enforces access to the requested data and operations.
 | change-status | Fires when a record's status changes | ON('change-status', callback) |
 | change-assignment | Fires when a record's assignment changes | ON('change-assignment', callback) |
 
+### Geometry availability
+
+Geometry may be unavailable at `new-record`, or may already be present.
+Creation-path/device timing remains unverified. Check usable coordinates in
+every location-dependent handler; for Point geometry, use `LATITUDE()` and
+`LONGITUDE()` and treat zero as valid. These functions do not provide point
+coordinates for lines or polygons. Handle an existing location when
+appropriate and listen for later `change-geometry` events, but do not assume
+a later event will occur or that it fires exactly once. Define missing-location
+behavior and idempotence/deduplication for repeated side effects.
+
+`SETLOCATION()` and `SETGEOMETRY()` do not fire `change-geometry`; explicitly
+handle programmatic updates using the known new coordinates. Record/repeatable
+geometry is separate from Task `LocationField` values; Task LocationField-specific
+triggers remain unverified. See the [guarded example](../examples/geometry-trigger-guard.js).
+
 ### Event Object Properties
 - name: Event identifier
 - value: Associated value when applicable

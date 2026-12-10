@@ -1,7 +1,7 @@
 ---
 name: fulcrum-data-events
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 description: Use when writing, reviewing, persisting, or debugging Fulcrum Data Event JavaScript. Defers current hooks and signatures to App MCP knowledge, stores the single script through form get/update operations, and covers patterns, constraints, lifecycle, offline behavior, and security.
 ---
 
@@ -228,14 +228,34 @@ Do not rely on a `SETVALUE()` call to trigger another `change` handler or on the
 
 ### Geometry-dependent triggers without a location check
 
-Any trigger that needs the record's GPS location must guard against an empty geometry. A new record has no location until the user explicitly captures one. Compare the unsafe and guarded handlers in
+Record geometry may be unavailable at `new-record`, or it may already be
+present. Availability and event ordering across creation paths and devices
+remain unverified; do not assume either state. Every location-dependent
+handler must check for usable coordinates, including when invoked from
+`change-geometry`, `edit-record`, or `validate-record`. For point geometry,
+use `LATITUDE()` and `LONGITUDE()`; accept valid zero coordinates rather than
+testing coordinate truthiness. These functions do not supply point coordinates
+for lines or polygons. Compare the unsafe and guarded handlers in
 [`examples/geometry-trigger-guard.js`](examples/geometry-trigger-guard.js).
 
-**Events that have geometry available:** `change-geometry`, `edit-record` (if a location was previously saved), `validate-record` (if user has captured one).
+When the workflow should process an existing location, run the guarded logic
+on `new-record` (and `edit-record` when reopening should refresh it), then use
+`change-geometry` for later geometry changes. A later event is not guaranteed,
+and changes may occur more than once. Define the workflow's missing-location
+behavior, such as a capture prompt or explicit retry, and make repeated side
+effects idempotent or deduplicated. For requests, also handle offline/failure
+paths and stale responses after a newer location or editing session replaces
+the original.
 
-**Events where geometry is often empty:** `new-record`, `load-record` (for new records).
+`SETLOCATION()` and `SETGEOMETRY()` do not fire `change-geometry`; explicitly
+invoke the relevant logic after programmatic updates using the known new
+coordinates rather than waiting for that event. Record/repeatable geometry is
+separate from a Task `LocationField` value; Task LocationField-specific triggers
+remain unverified.
 
-> **Before writing any location-dependent logic, ask:** "Where does the GPS location come from, and when is it captured?" If the answer is "the user captures it in the field," use `change-geometry`. Never assume a new record has a location.
+> **Before writing location-dependent logic, establish:** where the coordinates
+> come from, when they can be available, whether an existing location should be
+> processed, and what happens if later events are absent or repeated.
 
 ### Hardcoded field lists
 
@@ -293,7 +313,7 @@ Before writing custom JavaScript logic, call `fulcrum_expressions_list_functions
 | Find nearest record by geometry | `GEOMETRY_NEAREST(records, point)` | Custom distance loop |
 | Format a date | `FORMAT(date, 'YYYY-MM-DD')` | Manual string construction |
 | User's full name | `USERFULLNAME()` | Custom user lookup |
-| Current location | `LOCATION()` | Browser geolocation API |
+| Record point coordinates | `LATITUDE()`, `LONGITUDE()` | Assuming coordinates exist from event timing alone |
 | Field value by data name | `VALUE('field_name')` | Direct `$field_name` in dynamic contexts |
 | Choice value (not label) | `CHOICEVALUE($field)` | String comparison on label |
 
@@ -333,7 +353,7 @@ for event-specific APIs.
 - [ ] Any CDN library references use locked version numbers — no `latest` or unversioned URLs
 - [ ] If using `LOADRECORDS()` or `LOADFILE()` — eligibility and organization access verified against current sources; unresolved dependencies are not presented as available
 - [ ] If using REQUEST() on web — confirmed target API supports CORS or middleware proxy is in place
-- [ ] Any location-dependent trigger uses `change-geometry` and guards against empty geometry
+- [ ] Location-dependent logic checks usable coordinates, handles an existing location when appropriate, and considers absent/repeated later events and explicit programmatic updates
 - [ ] Bulk field operations use `FIELD_NAMES()` rather than hardcoded field name arrays
 - [ ] Built-in expression functions checked before writing custom logic that might duplicate them
 - [ ] When App MCP is available, current functions were checked with `fulcrum_expressions_data_events_reference` or the relevant expression knowledge tool
