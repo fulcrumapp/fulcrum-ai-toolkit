@@ -1,7 +1,7 @@
 ---
 name: fulcrum-data-events
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
 description: Use when writing, reviewing, persisting, or debugging Fulcrum Data Event JavaScript. Defers current hooks and signatures to App MCP knowledge, stores the single script through form get/update operations, and covers patterns, constraints, lifecycle, offline behavior, and security.
 ---
 
@@ -235,7 +235,7 @@ handler must check for usable coordinates, including when invoked from
 `change-geometry`, `edit-record`, or `validate-record`. For point geometry,
 use `LATITUDE()` and `LONGITUDE()`; accept valid zero coordinates rather than
 testing coordinate truthiness. These functions do not supply point coordinates
-for lines or polygons. Compare the unsafe and guarded handlers in
+for lines or polygons. See the guarded handlers and integration notes in
 [`examples/geometry-trigger-guard.js`](examples/geometry-trigger-guard.js).
 
 When the workflow should process an existing location, run the guarded logic
