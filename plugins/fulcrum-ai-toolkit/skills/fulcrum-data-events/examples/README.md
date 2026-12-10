@@ -59,7 +59,7 @@ when the logic is too complex for an expression.
 
 | File | What it shows |
 | --- | --- |
-| [`geometry-trigger-guard.js`](geometry-trigger-guard.js) | Why location logic belongs on `change-geometry`. |
+| [`geometry-trigger-guard.js`](geometry-trigger-guard.js) | Guard existing and later point coordinates without assuming event timing or exactly-once side effects. |
 | [`field-names-bulk-readonly.js`](field-names-bulk-readonly.js) | `FIELD_NAMES()` instead of a hardcoded field list. |
 | [`avoid-hardcoded-ids.js`](avoid-hardcoded-ids.js) | Runtime discovery instead of literal identifiers. |
 | [`no-secrets-in-scripts.js`](no-secrets-in-scripts.js) | Why a credential must not live in a client-side script. |
