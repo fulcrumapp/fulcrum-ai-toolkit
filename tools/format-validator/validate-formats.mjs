@@ -2,8 +2,8 @@
 // Parser-backed validation for every externalized example and asset in the
 // distributable toolkit plugin.
 //
-// `scripts/validate.mjs` owns repository policy: inventories, template identity,
-// source attribution, and privacy. This tool owns everything that needs a parser —
+// `scripts/validate.mjs` owns repository policy: inventories, source attribution,
+// and privacy. This tool owns everything that needs a parser —
 // proving each file is well formed in its own format, that its SQL is
 // read-only, and that its interpolation uses a recognized encoder — with
 // established parsers pinned to exact versions in package.json and
