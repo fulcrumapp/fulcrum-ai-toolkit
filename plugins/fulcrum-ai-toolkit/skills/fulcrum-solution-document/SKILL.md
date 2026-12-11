@@ -1,7 +1,7 @@
 ---
 name: fulcrum-solution-document
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 description: "User-invoked workflow to document a completed Fulcrum app, extension, workflow, report, or integration. Produce an audience-appropriate one-pager, review it for privacy, and prepare optional share formats for a destination chosen by the user. Run only when someone requests documentation, review, handoff, or sharing."
 disable-model-invocation: true
 ---
@@ -136,7 +136,7 @@ After a connector send, report the destination and result. After a manual handof
 ## Completion Criteria
 
 - [ ] User requested the workflow; existing context or follow-up answers cover the three areas
-- [ ] One-pager produced for the chosen audience, with gaps marked "Unconfirmed" and optional internal intake omitted unless requested
+- [ ] If a document was requested, a one-pager is produced for the chosen audience, with gaps marked "Unconfirmed" and optional internal intake omitted unless requested
 - [ ] Problem statement synthesized — not just copied from builder's words
 - [ ] Readiness evidence, ownership status, and next handoff actions are explicit
 - [ ] Output provided in the requested format; a file is saved only when requested, at the agreed path
