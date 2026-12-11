@@ -228,8 +228,9 @@ safeguards, the rubric inventory, sibling links, worked scoring arithmetic, and
 required approval/performance instructions; they do not prove host skill
 activation, live app-list accuracy, an agent's live app assessment, or runtime
 performance.
-The changed-skill version validator compares every modified skill directory,
-including supporting files, against the supplied base revision.
+The changed-skill version validator selects directories from committed
+`<base-ref>...HEAD` paths; compare versions directly with the supplied base for
+skills changed only in staged, unstaged, or untracked files.
 Structural and schema validation for externalized examples and assets runs via
 `tools/format-validator` using Ajv and pinned parsers.
 Entrypoint tests also require consistent effort guidance in every directly
