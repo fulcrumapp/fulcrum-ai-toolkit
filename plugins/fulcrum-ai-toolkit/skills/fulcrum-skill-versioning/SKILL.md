@@ -68,11 +68,12 @@ usual.
 
    ```bash
    node scripts/validate.mjs
-   FULCRUM_SKILL_VERSION_BASE="<base-ref>" node scripts/validate-skill-version-bumps.mjs
+   node scripts/validate-skill-version-bumps.mjs
    ```
 
-   The version validator checks all files in each changed skill directory
-   against the selected base. Existing skills without a prior version are
+   The version validator selects directories from committed comparison paths;
+   compare versions directly with the selected base for skills changed only
+   in staged, unstaged, or untracked files. Existing skills without a prior version are
    accepted as a one-time migration baseline; once a base version exists, every
    change must increase it.
 
