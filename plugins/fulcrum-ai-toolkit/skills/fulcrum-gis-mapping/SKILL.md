@@ -1,7 +1,7 @@
 ---
 name: fulcrum-gis-mapping
 metadata:
-  version: "1.1.0"
+  version: "1.2.2"
 description: Select Fulcrum GIS and mapping capabilities. Use for layers, basemaps, ArcGIS, online/offline maps, geometry capture, spatial import/export, and current web/mobile support checks.
 ---
 
@@ -82,6 +82,30 @@ When registered and confirmed by the live schema, use `fulcrum_layers_list` and
 contract does not expose layer create, update, delete, file upload, or
 permission mutation. Hand those actions to the supported Fulcrum UI or another
 explicitly authorized public API workflow.
+
+### Custom Mapnik form markers
+
+When the live schema advertises `fulcrum_mapnik_style_*`, use
+`fulcrum_mapnik_style_guide` for the supported XML structure and
+`fulcrum_mapnik_style_scaffold` to draft a starter style. Pass `statuses` as a
+native JSON array of `{value, color}` objects, not a stringified array.
+
+Validate with `fulcrum_mapnik_style_validate` before saving. It requires
+`FULCRUM_TILES_ENDPOINT` or a `tiles_endpoint` permitted by the live App MCP
+schema/deployment (commonly an in-cluster alias such as `tiles` or a
+deployment-specific HTTPS tiles hostname), and forwards the caller's Fulcrum
+credential. Validation is **not read-only**: it POSTs to tiles, may
+materialize inline assets, and may write cache files. Require both `result.ok`
+and `result.mapnikLoad.ok`; app-mcp redacts tiles diagnostics, server paths,
+and normalized XML, so do not promise raw parser diagnostics. If validation
+is rate-limited, stop automatic retries and honor the returned retry-after
+guidance.
+
+After a successful validation and normal write approval, persist the XML with
+`fulcrum_forms_create` or `fulcrum_forms_update` using `style_mapnik`. On update,
+omission preserves the existing style and an explicit empty string clears it.
+If the tiles debug endpoint is unavailable or rejects the caller credential,
+stop at a validation plan rather than claiming the style is verified.
 
 > Connector authority: Live installed App MCP schemas take precedence over
 > toolkit prose.
