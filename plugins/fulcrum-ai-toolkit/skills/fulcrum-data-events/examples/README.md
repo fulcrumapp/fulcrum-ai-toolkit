@@ -41,11 +41,14 @@ which owns both writes and requires approval before upload.
 
 ## Calculation
 
-Calculation fields use Fulcrum expression syntax, not Data Event JavaScript.
-See [`calculation-field-expressions.txt`](../../fulcrum-app-design/assets/calculation-field-expressions.txt)
-in `fulcrum-app-design`. Use a `change` handler plus `SETVALUE()`, as in
-[`set-field-values-on-status-change.js`](set-field-values-on-status-change.js),
-when the logic is too complex for an expression.
+Calculation fields use standard JavaScript plus Fulcrum calculation functions
+and `$data_name` references, but have a different runtime context from Data
+Events. See [`calculation-field-expressions.txt`](../../fulcrum-app-design/assets/calculation-field-expressions.txt)
+in `fulcrum-app-design`. For lifecycle side effects such as setting another
+field in response to an event, use a Data Event handler plus `SETVALUE()`, as
+in [`set-field-values-on-status-change.js`](set-field-values-on-status-change.js).
+A helper function or complex expression alone is not a reason to move
+calculation logic to a Data Event.
 
 ## Data loading and shared code
 
