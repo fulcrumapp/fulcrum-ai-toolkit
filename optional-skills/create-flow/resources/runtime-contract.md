@@ -134,8 +134,11 @@ without running. `FlowDataEventHooks.isFlowEnabled()` also requires
 data-event handler; calling `FLOW()` from an async callback (`LOADRECORDS`,
 `REQUEST`, or `LOADFILE`) is silently ignored. It does not pass a JavaScript
 completion callback or return completed state; internal Android result handlers
-do not change that contract. Do not infer bridge support from editor declarations
-alone.
+do not change that contract. On Android `development` including
+`8bd832a1ae3320af4133dd9baad8992a38406428` (FLCRM-24758), a cancelled run does
+not invoke the data-event success or failure handler. Do not treat that silence
+as a completed result or a reported failure. Do not infer bridge support from
+editor declarations alone.
 
 For this host, `js` nodes take a nonempty `input.expression` string, evaluated
 as an expression. Function-valued `input.run` is not the wire format: JSON
@@ -230,6 +233,7 @@ Never copy names or arguments from older candidates into this baseline.
 | `current_location_tool` | Device location; requires the location host and permission. |
 | `find_nearest_records` | Direct-node nearest search; optional coordinates/radius and app scope. Omitted `form_id` searches across apps. Verify GPS sentinel and default behavior. |
 | `ask_user` | Typed/choice prompt described below; also available to eligible agentic nodes. |
+| `search_form_knowledge` | Open-editor offline knowledge search when local retrieval is enabled. See below. |
 | `voice_assistant` | Function-only `{message, listen?}`; listen defaults true. Listening returns `answer` and `input_mode`; speech-only returns `spoken`. |
 | `photo_capture_tool` | Function-only; optional `camera: 'front'` or `'back'`, omission requests front. Returns `photo_id`. Verify actual camera/fallback behavior. |
 | `photo_analyze_tool` | Function-only `{photo_id}` from the same run/account; returns `findings` and `confidence`. It does not take another photo. |
@@ -292,6 +296,27 @@ Inspected files: `FlowClearFieldTool.kt`, `FlowExitEditorTool.kt`,
   not validation or guaranteed transcription. Confirm the result and handle
   ambiguity as usual.
 
+### Form knowledge search
+
+Source-verified December 16, 2026 on Android `development` at
+`bd9945d1fd77091dbe008761f68c6b39056cea5b`. This is not device-verified evidence.
+The tool was added in `52a84088e285404e37b9b9d25b3417b57e354c54`.
+
+`search_form_knowledge` is registered in the record-editor FLOW tool registry
+only while local retrieval is enabled and a retrieval service is present.
+Otherwise the registration is omitted. It does not accept a form or document
+selector; each call reads the open editor's form. `exposeToAgent` is true. A
+function node can call the registered name. Do not assume an older build or a
+device with retrieval disabled has the tool.
+
+`query` is required. `limit` is 1 to 20 and defaults to 5. `min_score` is 0 to
+1 and defaults to 0.70. `timeout_ms` is 2000 to 10000 and defaults to 2000.
+The metadata timeout is 15000 ms; that is not a verified guarantee that a
+longer search completes. Results may include `bundle_version`, `result_count`,
+and `results` with `rank`, `score`, `text`, and `citation`, or an `error`.
+Passages are read-only citations, not form field values and not proof the
+documents are complete or current.
+
 Those three tools are function-node tools: `exposeToAgent` is false.
 `voice_assistant` also remains function-only. Registration on `development` is
 not proof that a deployed device has this merge. Confirm field mutation and
@@ -323,8 +348,13 @@ choice cannot call it.
 List kinds require unique nonblank `options`; other kinds must not have options.
 `allow_empty` is for text/multi-choice only and defaults true; `initial_value`
 is text-only. Results contain one of `answer`, `answers`, or `confirmed`.
-An alert returns `answer: 'acknowledged'`. Cancellation stops the run, rather
-than returning false or an empty answer. Voice may fall back to typed input
+An alert returns `answer: 'acknowledged'`. On Android `development` including
+`96369ac3f0b493ee84c13418c1fe06a1588570a8` (FLCRM-24504), `ask_user` kind
+`alert` places `question` in the dialog message, not the title. Long alert
+text is therefore not title-truncated on that build. Other kinds still use the
+title. Older builds still put the alert question in the title and can cut it
+off. This inspection is not a device verification of every length. Cancellation
+stops the run, rather than returning false or an empty answer. Voice may fall back to typed input
 for permission/recognition failures; cancellation is not a typed fallback.
 
 Search covers locally available authorized records, not necessarily every

@@ -243,3 +243,30 @@ test('merged Android FLOW tools are source-verified and not described as experim
     assert.match(contract, requirement);
   }
 });
+
+test('documents Android knowledge search, alert text, and cancelled runs', () => {
+  const skill = fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
+  const contract = fs.readFileSync(path.join(skillDir, 'resources/runtime-contract.md'), 'utf8');
+  const readme = fs.readFileSync(path.join(skillDir, 'README.md'), 'utf8');
+  assert.match(skill, /version: "3\.7\.0"/);
+  assert.match(readme, /Version \*\*3\.7\.0\*\*/);
+  assert.match(skill, /register `search_form_knowledge`/);
+  assert.match(skill, /long `ask_user`\s+alert is not title-truncated/);
+  for (const requirement of [
+    /`search_form_knowledge` is registered in the record-editor FLOW tool registry\s+only while local retrieval is enabled/,
+    /does not accept a form or document\s+selector/,
+    /`query` is required/,
+    /`limit` is 1 to 20 and defaults to 5/,
+    /`min_score` is 0 to\s+1 and defaults to 0\.70/,
+    /`timeout_ms` is 2000 to 10000 and defaults to 2000/,
+    /bd9945d1fd77091dbe008761f68c6b39056cea5b/,
+    /not device-verified evidence/,
+    /kind\s+`alert` places `question` in the dialog message, not the title/,
+    /96369ac3f0b493ee84c13418c1fe06a1588570a8/,
+    /Older builds still put the alert question in the title/,
+    /8bd832a1ae3320af4133dd9baad8992a38406428/,
+    /cancelled run does\s+not invoke the data-event success or failure handler/
+  ]) {
+    assert.match(contract, requirement);
+  }
+});

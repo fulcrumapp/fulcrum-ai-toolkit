@@ -3,7 +3,7 @@ name: create-flow
 description: Explicitly invoked experimental skill for creating or debugging Fulcrum FLOW graphs and their JavaScript data-event handlers. Verify the target runtime, preserve existing scripts, and obtain approval before live changes.
 disable-model-invocation: true
 metadata:
-  version: "3.6.0"
+  version: "3.7.0"
 ---
 
 > **This is experimental, do not use unless you are completely sure what you doing**
@@ -62,7 +62,11 @@ The reference implementation is not proof of an installed build. Mark each neede
 as source-verified, device-verified, unverified, or unsupported, with its evidence.
 Do not treat a shared tool catalog or an authoring-time MCP tool as a FLOW tool.
 Android is the reference implementation here; other platforms, including iOS,
-need independent verification.
+need independent verification. When local retrieval is enabled, that host can
+register `search_form_knowledge` for the open form. Use only the contract in
+the runtime reference; do not invent a form selector or treat passages as
+field values. On builds that include the alert-message fix, a long `ask_user`
+alert is not title-truncated; older builds still can cut that title off.
 
 For FLOW actions, prefer a registered runtime tool over an equivalent
 data-event operation only when it meets the agreed requirement. Verify tool
