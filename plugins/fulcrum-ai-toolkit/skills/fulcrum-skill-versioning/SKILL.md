@@ -2,7 +2,7 @@
 name: fulcrum-skill-versioning
 description: Use before every change to a Fulcrum AI Toolkit skill or its supporting resources, examples, or assets—not just during release work. Identify each affected skill and increment its SemVer version in the same change.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 ## Reasoning-effort preamble
@@ -47,10 +47,19 @@ usual.
 1. Before editing, read the current `metadata.version` for each skill you expect
    to change and choose the appropriate SemVer increment. Use the pull
    request's base ref or the base revision supplied by the task. List all
-   changed files under the toolkit's distributable skill directory:
+   changed files under the toolkit's distributable skill directory, including
+   tracked (staged), tracked (unstaged), and untracked changes. Replace
+   `<base-ref>` with the selected ref in each command:
 
    ```bash
-   git diff --name-only BASE...HEAD -- plugins/fulcrum-ai-toolkit/skills/
+   # Committed changes
+   git diff --name-only "<base-ref>...HEAD" -- plugins/fulcrum-ai-toolkit/skills/
+   # Staged changes
+   git diff --cached --name-only -- plugins/fulcrum-ai-toolkit/skills/
+   # Unstaged tracked changes
+   git diff --name-only -- plugins/fulcrum-ai-toolkit/skills/
+   # Untracked additions
+   git ls-files --others --exclude-standard -- plugins/fulcrum-ai-toolkit/skills/
    ```
 
 2. Group the changed paths by their immediate skill directory. Inspect every
