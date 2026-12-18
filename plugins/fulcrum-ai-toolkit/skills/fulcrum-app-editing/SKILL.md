@@ -2,7 +2,7 @@
 name: fulcrum-app-editing
 description: Safely modify an existing Fulcrum app. Use before any update to an existing form, especially for production apps, schema restructuring, field removal, or field type changes. It detects records through Query MCP, analyzes data impact, and uses an approval-gated same-organization clone, diff, and promotion workflow.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 ## Reasoning-effort preamble
@@ -27,11 +27,6 @@ tool names, arguments, result shapes, and permissions. Use App MCP for
 configuration and Query MCP only for read-only record detection and impact
 analysis. Never use raw API calls or unregistered tools. If a required MCP
 operation is unavailable, stop and provide a handoff.
-
-Whenever authoring, modifying, or reviewing code, including a Data Event
-script, complete
-[`fulcrum-performance-review`](../fulcrum-performance-review/SKILL.md) before
-persistence.
 
 > Source: [Fulcrum Forms API](https://docs.fulcrumapp.com/reference/forms-intro)
 > and [Query API introduction](https://docs.fulcrumapp.com/reference/query-intro).
