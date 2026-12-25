@@ -1,7 +1,7 @@
 ---
 name: fulcrum-report-building
 metadata:
-  version: "1.2.5"
+  version: "1.2.6"
 description: Use when building, modifying, generating, or debugging Fulcrum reports and Report Templates. Covers the documented Report Builder runtime, App MCP template CRUD and report generation, EJS patterns, context objects, QUERY() for multi-record reports, and common mistakes.
 ---
 
@@ -269,7 +269,7 @@ A report template is a single EJS file. As it grows:
 - [ ] Rendered output was checked for both content and geometry — text comparison alone is insufficient
 - [ ] Representative short, long, and multi-page fixtures were rendered when layout matters
 - [ ] For parameterized reports: `$params` interface is documented at the top of the template
-- [ ] Report Templates are managed with the registered tools listed above and record reports are generated with `fulcrum_reports_create` when App MCP is available
+- [ ] When App MCP is available, Report Templates use the registered tools listed above; `fulcrum_reports_create` is used only for an authorized report-generation request
 
 ## References
 
