@@ -19,7 +19,6 @@ documentation.
 | Enforce completeness before save | [`validate-record-completeness.js`](../examples/validate-record-completeness.js) |
 | Toggle field or section visibility with `SETHIDDEN()` | [`conditional-visibility-sethidden.js`](../examples/conditional-visibility-sethidden.js) |
 | Stamp values on `change-status` | [`set-field-values-on-status-change.js`](../examples/set-field-values-on-status-change.js) |
-| Hide a field with `SETHIDDEN()` | [`conditional-visibility-sethidden.js`](../examples/conditional-visibility-sethidden.js) |
 | Cascade choices with `SETCHOICES()` | [`cascading-choices.js`](../examples/cascading-choices.js) |
 | Load reference records asynchronously | [`load-reference-records.js`](../examples/load-reference-records.js) |
 | Share helpers across apps with `LOADFILE()` | [`loadfile-shared-helpers.js`](../examples/loadfile-shared-helpers.js) |
