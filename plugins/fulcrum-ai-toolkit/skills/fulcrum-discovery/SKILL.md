@@ -1,7 +1,7 @@
 ---
 name: fulcrum-discovery
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 description: Discover requirements before building a new Fulcrum app or workflow. Use when a user starts a new build, needs help clarifying a field process, deliverable, users, or constraints, or would benefit from a structured pre-build interview.
 ---
 
@@ -112,7 +112,7 @@ Listen for: shared vs per-client configuration needs, regulatory variations by r
 ### 7. The Safety
 > "Does this work involve any physical hazards? Construction, utilities, traffic, environmental exposure, confined spaces?"
 
-If yes, a safety section is needed (see `fulcrum-safety`).
+If yes, use `fulcrum-safety` to flag gaps and discuss appropriate safety documentation with the builder.
 
 ### 8. The Constraints
 > "What are your must-haves vs nice-to-haves? Is there a deadline? Any regulatory requirements that are non-negotiable?"
